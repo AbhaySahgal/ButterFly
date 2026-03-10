@@ -1,0 +1,88 @@
+/* =============================================
+   BUTTERFLY REAL ESTATE — Navbar
+   ============================================= */
+
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px var(--spacing-xl);
+  background: rgba(253,246,239,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(217,123,79,0.12);
+  transition: box-shadow var(--transition-base);
+}
+
+nav.scrolled {
+  box-shadow: 0 4px 30px rgba(26,43,74,0.08);
+}
+
+/* ─── Logo ─── */
+.nav-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--navy);
+  letter-spacing: -0.5px;
+}
+.nav-logo span {
+  color: var(--terracotta);
+}
+
+/* ─── Links ─── */
+.nav-links {
+  display: flex;
+  gap: 36px;
+}
+.nav-links a {
+  color: var(--gray);
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: color var(--transition-fast);
+  position: relative;
+}
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  bottom: -3px; left: 0;
+  width: 0; height: 2px;
+  background: var(--terracotta);
+  transition: width var(--transition-base);
+}
+.nav-links a:hover {
+  color: var(--navy);
+}
+.nav-links a:hover::after {
+  width: 100%;
+}
+
+/* ─── CTA ─── */
+.nav-cta {
+  background: var(--blue);
+  color: #fff;
+  padding: 10px 26px;
+  border-radius: var(--radius-pill);
+  font-size: 0.88rem;
+  font-weight: 600;
+  transition: background var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+  position: relative;
+  overflow: hidden;
+}
+.nav-cta:hover {
+  background: var(--navy);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(43,92,230,0.35);
+}
+
+/* ─── Responsive ─── */
+@media (max-width: 900px) {
+  nav {
+    padding: 16px 24px;
+  }
+  .nav-links {
+    display: none;
+  }
+}

@@ -1,0 +1,142 @@
+/* =============================================
+   BUTTERFLY REAL ESTATE — Hero Section
+   ============================================= */
+
+#hero {
+  min-height: 100vh;
+  padding: 140px var(--spacing-xl) 80px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-xl);
+  align-items: center;
+  background: var(--cream);
+  position: relative;
+  overflow: hidden;
+}
+
+/* ─── Background Blob ─── */
+.hero-blob {
+  position: absolute;
+  top: -80px; right: -100px;
+  width: 600px; height: 600px;
+  background: radial-gradient(circle at 60% 40%, var(--peach) 0%, var(--peach-light) 50%, transparent 70%);
+  border-radius: 50%;
+  animation: blobFloat 8s ease-in-out infinite;
+  z-index: 0;
+}
+
+/* ─── Content ─── */
+.hero-content {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-tag {
+  display: inline-block;
+  background: var(--peach-light);
+  color: var(--terracotta);
+  padding: 6px 16px;
+  border-radius: var(--radius-pill);
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-bottom: 20px;
+  letter-spacing: 0.5px;
+  animation: fadeSlideIn 0.8s ease forwards;
+}
+
+.hero-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.8rem, 5vw, 4rem);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--navy);
+  margin-bottom: 20px;
+  animation: fadeSlideIn 0.8s 0.15s ease both;
+}
+.hero-title em {
+  font-style: italic;
+  color: var(--terracotta);
+}
+
+.hero-desc {
+  color: var(--gray);
+  font-size: 1rem;
+  line-height: 1.7;
+  max-width: 420px;
+  margin-bottom: 36px;
+  animation: fadeSlideIn 0.8s 0.3s ease both;
+}
+
+.hero-btns {
+  display: flex;
+  gap: 16px;
+  animation: fadeSlideIn 0.8s 0.45s ease both;
+}
+
+/* ─── Image Wrapper ─── */
+.hero-image-wrap {
+  position: relative;
+  z-index: 1;
+  animation: heroImgIn 1s 0.2s ease both;
+}
+
+.hero-img-main {
+  width: 100%;
+  height: 460px;
+  border-radius: 24px 24px 80px 24px;
+  box-shadow: var(--shadow-xl);
+  object-fit: cover;
+  display: block;
+}
+
+/* ─── Floating Badges ─── */
+.hero-float-badge {
+  position: absolute;
+  bottom: 40px; left: -30px;
+  background: #fff;
+  border-radius: var(--radius-md);
+  padding: 16px 22px;
+  box-shadow: 0 10px 30px rgba(26,43,74,0.14);
+  animation: badgeFloat 4s ease-in-out infinite 1s;
+}
+
+.hero-float-badge2 {
+  position: absolute;
+  top: 30px; right: -20px;
+  background: var(--navy);
+  border-radius: var(--radius-md);
+  padding: 14px 20px;
+  box-shadow: 0 10px 30px rgba(26,43,74,0.25);
+  animation: badgeFloat 4s ease-in-out infinite 0.5s;
+}
+
+.badge-val {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+.hero-float-badge2 .badge-val {
+  color: var(--peach);
+  font-size: 1.3rem;
+}
+
+.badge-lbl {
+  font-size: 0.75rem;
+  color: var(--gray);
+  font-weight: 500;
+}
+.hero-float-badge2 .badge-lbl {
+  color: rgba(255,255,255,0.7);
+}
+
+/* ─── Responsive ─── */
+@media (max-width: 900px) {
+  #hero {
+    grid-template-columns: 1fr;
+    padding: 120px 24px 60px;
+  }
+  .hero-image-wrap {
+    display: none;
+  }
+}

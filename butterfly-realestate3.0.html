@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ButterFly – Discover a place you'll love to live</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #fdf6ef;
+    --peach: #f5c4a1;
+    --peach-light: #fde8d6;
+    --terracotta: #d97b4f;
+    --brown: #7a4628;
+    --navy: #1a2b4a;
+    --blue: #2b5ce6;
+    --blue-light: #e8eeff;
+    --gray: #6b7280;
+    --gray-light: #f3f4f6;
+    --white: #ffffff;
+    --text: #1f1f2e;
+  }
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--text); overflow-x: hidden; }
+
+  /* ─── Scroll Animation Base ─── */
+  .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.8s cubic-bezier(.22,1,.36,1), transform 0.8s cubic-bezier(.22,1,.36,1); }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-left { opacity: 0; transform: translateX(-50px); transition: opacity 0.8s cubic-bezier(.22,1,.36,1), transform 0.8s cubic-bezier(.22,1,.36,1); }
+  .reveal-left.visible { opacity: 1; transform: translateX(0); }
+  .reveal-right { opacity: 0; transform: translateX(50px); transition: opacity 0.8s cubic-bezier(.22,1,.36,1), transform 0.8s cubic-bezier(.22,1,.36,1); }
+  .reveal-right.visible { opacity: 1; transform: translateX(0); }
+  .reveal-scale { opacity: 0; transform: scale(0.88); transition: opacity 0.7s cubic-bezier(.22,1,.36,1), transform 0.7s cubic-bezier(.22,1,.36,1); }
+  .reveal-scale.visible { opacity: 1; transform: scale(1); }
+  .delay-1 { transition-delay: 0.1s !important; }
+  .delay-2 { transition-delay: 0.2s !important; }
+  .delay-3 { transition-delay: 0.3s !important; }
+  .delay-4 { transition-delay: 0.4s !important; }
+  .delay-5 { transition-delay: 0.5s !important; }
+
+  /* ─── Navbar ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 60px;
+    background: rgba(253,246,239,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(217,123,79,0.12);
+    transition: box-shadow 0.3s;
+  }
+  nav.scrolled { box-shadow: 0 4px 30px rgba(26,43,74,0.08); }
+  .nav-logo { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; color: var(--navy); letter-spacing: -0.5px; }
+  .nav-logo span { color: var(--terracotta); }
+  .nav-links { display: flex; gap: 36px; list-style: none; }
+  .nav-links a { text-decoration: none; color: var(--gray); font-size: 0.9rem; font-weight: 500; transition: color 0.2s; position: relative; }
+  .nav-links a::after { content: ''; position: absolute; bottom: -3px; left: 0; width: 0; height: 2px; background: var(--terracotta); transition: width 0.3s; }
+  .nav-links a:hover { color: var(--navy); }
+  .nav-links a:hover::after { width: 100%; }
+  .nav-cta { background: var(--blue); color: #fff; padding: 10px 26px; border-radius: 50px; font-size: 0.88rem; font-weight: 600; text-decoration: none; transition: background 0.2s, transform 0.2s, box-shadow 0.2s; }
+  .nav-cta:hover { background: var(--navy); transform: translateY(-1px); box-shadow: 0 8px 20px rgba(43,92,230,0.35); }
+
+  /* ─── Hero ─── */
+  #hero {
+    min-height: 100vh;
+    padding: 140px 60px 80px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: center;
+    background: var(--cream);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-blob {
+    position: absolute; top: -80px; right: -100px; width: 600px; height: 600px;
+    background: radial-gradient(circle at 60% 40%, var(--peach) 0%, var(--peach-light) 50%, transparent 70%);
+    border-radius: 50%; animation: blobFloat 8s ease-in-out infinite; z-index: 0;
+  }
+  @keyframes blobFloat { 0%,100%{transform:translate(0,0) scale(1);} 33%{transform:translate(-20px,30px) scale(1.03);} 66%{transform:translate(15px,-20px) scale(0.97);} }
+  .hero-content { position: relative; z-index: 1; }
+  .hero-tag { display: inline-block; background: var(--peach-light); color: var(--terracotta); padding: 6px 16px; border-radius: 50px; font-size: 0.8rem; font-weight: 600; margin-bottom: 20px; letter-spacing: 0.5px; animation: fadeSlideIn 0.8s ease forwards; }
+  @keyframes fadeSlideIn { from{opacity:0;transform:translateY(20px);} to{opacity:1;transform:translateY(0);} }
+  .hero-title { font-family: 'Playfair Display', serif; font-size: clamp(2.8rem, 5vw, 4rem); font-weight: 700; line-height: 1.15; color: var(--navy); margin-bottom: 20px; animation: fadeSlideIn 0.8s 0.15s ease both; }
+  .hero-title em { font-style: italic; color: var(--terracotta); }
+  .hero-desc { color: var(--gray); font-size: 1rem; line-height: 1.7; max-width: 420px; margin-bottom: 36px; animation: fadeSlideIn 0.8s 0.3s ease both; }
+  .hero-btns { display: flex; gap: 16px; animation: fadeSlideIn 0.8s 0.45s ease both; }
+  .btn-primary { background: var(--blue); color: #fff; padding: 14px 32px; border-radius: 50px; font-weight: 600; text-decoration: none; font-size: 0.95rem; transition: all 0.25s; box-shadow: 0 6px 20px rgba(43,92,230,0.3); display: inline-block; }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(43,92,230,0.4); background: var(--navy); }
+  .btn-outline { border: 2px solid var(--navy); color: var(--navy); padding: 14px 32px; border-radius: 50px; font-weight: 600; text-decoration: none; font-size: 0.95rem; transition: all 0.25s; display: inline-block; }
+  .btn-outline:hover { background: var(--navy); color: #fff; transform: translateY(-2px); }
+  .hero-image-wrap { position: relative; z-index: 1; animation: heroImgIn 1s 0.2s ease both; }
+  @keyframes heroImgIn { from{opacity:0;transform:translateX(60px) scale(0.95);} to{opacity:1;transform:translateX(0) scale(1);} }
+  .hero-img-main-placeholder { width: 100%; height: 460px; border-radius: 24px 24px 80px 24px; box-shadow: 0 30px 70px rgba(26,43,74,0.18); background: linear-gradient(135deg, #e8c9a0 0%, #d4956a 40%, #b5724a 70%, #8b5532 100%); display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+  .house-svg { width: 200px; height: 200px; opacity: 0.6; }
+  .hero-float-badge { position: absolute; bottom: 40px; left: -30px; background: #fff; border-radius: 16px; padding: 16px 22px; box-shadow: 0 10px 30px rgba(26,43,74,0.14); animation: badgeFloat 4s ease-in-out infinite 1s; }
+  @keyframes badgeFloat { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-10px);} }
+  .badge-val { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 700; color: var(--navy); }
+  .badge-lbl { font-size: 0.75rem; color: var(--gray); font-weight: 500; }
+  .hero-float-badge2 { position: absolute; top: 30px; right: -20px; background: var(--navy); border-radius: 16px; padding: 14px 20px; box-shadow: 0 10px 30px rgba(26,43,74,0.25); animation: badgeFloat 4s ease-in-out infinite 0.5s; }
+  .hero-float-badge2 .badge-val { color: var(--peach); font-size: 1.3rem; }
+  .hero-float-badge2 .badge-lbl { color: rgba(255,255,255,0.7); }
+
+  /* ─── Stats ─── */
+  #stats {
+    background: var(--white);
+    padding: 40px 60px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    border-top: 1px solid rgba(0,0,0,0.06);
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+  }
+  .stat-item { display: flex; align-items: center; gap: 16px; padding: 10px 0; border-right: 1px solid rgba(0,0,0,0.08); }
+  .stat-item:last-child { border-right: none; }
+  .stat-icon { width: 48px; height: 48px; background: var(--peach-light); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; flex-shrink: 0; }
+  .stat-num { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 700; color: var(--navy); }
+  .stat-lbl { font-size: 0.78rem; color: var(--gray); font-weight: 500; }
+  .counter { display: inline-block; }
+
+  /* ─── About ─── */
+  #about {
+    padding: 100px 60px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+    background: var(--cream);
+    position: relative;
+  }
+  .about-img-stack { position: relative; height: 520px; }
+  .about-img-main { width: 72%; height: 420px; border-radius: 20px 20px 60px 20px; background: linear-gradient(160deg,#c8956a,#8b5532); position: absolute; top: 0; left: 0; box-shadow: 0 20px 60px rgba(0,0,0,0.15); display: flex; align-items: center; justify-content: center; font-size: 6rem; }
+  .about-img-secondary { width: 52%; height: 240px; background: linear-gradient(160deg,#d4a07a,#6b3e22); border-radius: 20px; position: absolute; bottom: 0; right: 0; box-shadow: 0 15px 40px rgba(0,0,0,0.12); display: flex; align-items: center; justify-content: center; font-size: 3.5rem; }
+  .about-img-accent { position: absolute; top: 50%; right: -20px; transform: translateY(-50%); background: var(--terracotta); color: #fff; border-radius: 16px; padding: 20px 24px; text-align: center; box-shadow: 0 10px 30px rgba(217,123,79,0.4); }
+  .about-section-tag { font-size: 0.78rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--terracotta); margin-bottom: 12px; }
+  .section-title { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 3.5vw, 2.8rem); font-weight: 700; color: var(--navy); line-height: 1.2; margin-bottom: 20px; }
+  .about-desc { color: var(--gray); line-height: 1.8; font-size: 0.97rem; margin-bottom: 10px; }
+  .about-desc:last-of-type { margin-bottom: 32px; }
+  .butterfly-deco { position: absolute; bottom: 60px; right: 60px; font-size: 3rem; animation: butterflyDance 6s ease-in-out infinite; opacity: 0.6; }
+  @keyframes butterflyDance { 0%,100%{transform:rotate(-10deg) scale(1);} 25%{transform:rotate(5deg) scale(1.1) translateY(-10px);} 75%{transform:rotate(-5deg) scale(0.95) translateX(10px);} }
+
+  /* ─── Search ─── */
+  #search {
+    padding: 80px 60px;
+    background: var(--white);
+    text-align: center;
+  }
+  .search-title { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 700; color: var(--navy); margin-bottom: 12px; }
+  .search-subtitle { color: var(--gray); font-size: 1rem; margin-bottom: 40px; }
+  .search-form { max-width: 700px; margin: 0 auto; }
+  .search-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .search-input { width: 100%; padding: 16px 20px; border: 2px solid #e8e8e8; border-radius: 12px; font-family: 'DM Sans', sans-serif; font-size: 0.95rem; color: var(--text); background: var(--cream); transition: border-color 0.3s, box-shadow 0.3s; outline: none; }
+  .search-input:focus { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(43,92,230,0.1); }
+  .search-textarea { width: 100%; padding: 16px 20px; border: 2px solid #e8e8e8; border-radius: 12px; font-family: 'DM Sans', sans-serif; font-size: 0.95rem; color: var(--text); background: var(--cream); resize: none; height: 110px; outline: none; transition: border-color 0.3s, box-shadow 0.3s; margin-bottom: 16px; display: block; }
+  .search-textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(43,92,230,0.1); }
+  .btn-search { background: var(--blue); color: #fff; padding: 16px 60px; border: none; border-radius: 12px; font-family: 'DM Sans', sans-serif; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.25s; }
+  .btn-search:hover { background: var(--navy); transform: translateY(-2px); box-shadow: 0 10px 25px rgba(43,92,230,0.35); }
+
+  /* ─── Why Us ─── */
+  #why {
+    padding: 100px 60px;
+    background: var(--cream);
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 80px;
+    align-items: start;
+  }
+  .why-left .section-title { margin-bottom: 16px; }
+  .why-desc { color: var(--gray); line-height: 1.8; margin-bottom: 28px; font-size: 0.97rem; }
+  .why-nav { display: flex; gap: 10px; }
+  .why-nav-btn { width: 44px; height: 44px; border: 2px solid var(--navy); border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s; background: transparent; font-size: 1rem; }
+  .why-nav-btn:hover, .why-nav-btn.active { background: var(--navy); color: #fff; }
+  .why-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .why-card { background: var(--white); border-radius: 20px; padding: 28px; transition: transform 0.3s, box-shadow 0.3s; cursor: pointer; border: 1px solid transparent; position: relative; overflow: hidden; }
+  .why-card::before { content:''; position:absolute; inset:0; background: linear-gradient(135deg, rgba(43,92,230,0.04), rgba(217,123,79,0.04)); opacity:0; transition:opacity 0.3s; }
+  .why-card:hover { transform: translateY(-6px); box-shadow: 0 20px 50px rgba(26,43,74,0.12); border-color: rgba(43,92,230,0.12); }
+  .why-card:hover::before { opacity:1; }
+  .why-card-icon { width: 50px; height: 50px; background: var(--peach-light); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; margin-bottom: 16px; transition: transform 0.3s; }
+  .why-card:hover .why-card-icon { transform: scale(1.1) rotate(-5deg); }
+  .why-card h4 { font-family: 'Playfair Display', serif; font-size: 1.05rem; font-weight: 600; color: var(--navy); margin-bottom: 10px; }
+  .why-card p { font-size: 0.86rem; color: var(--gray); line-height: 1.7; }
+  .tag-small { font-size: 0.7rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--terracotta); margin-bottom: 8px; display: block; }
+
+  /* ─── Projects ─── */
+  #projects {
+    padding: 100px 60px;
+    background: var(--navy);
+    position: relative;
+    overflow: hidden;
+  }
+  .projects-header { text-align: center; margin-bottom: 60px; }
+  .projects-title { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 3.5vw, 2.8rem); font-weight: 700; color: var(--white); margin-bottom: 12px; }
+  .projects-sub { color: rgba(255,255,255,0.55); font-size: 1rem; }
+  .projects-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .project-card { border-radius: 20px; overflow: hidden; position: relative; height: 320px; cursor: pointer; }
+  .project-card-bg { width: 100%; height: 100%; transition: transform 0.5s cubic-bezier(.22,1,.36,1); display: flex; align-items: center; justify-content: center; }
+  .project-card:hover .project-card-bg { transform: scale(1.08); }
+  .project-card-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(26,43,74,0.85) 0%, transparent 50%); display: flex; flex-direction: column; justify-content: flex-end; padding: 28px; }
+  .project-card-tag { background: var(--terracotta); color: #fff; padding: 4px 12px; border-radius: 50px; font-size: 0.72rem; font-weight: 700; letter-spacing: 1px; width: fit-content; margin-bottom: 10px; }
+  .project-card-title { font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 600; color: #fff; margin-bottom: 6px; }
+  .project-card-loc { font-size: 0.8rem; color: rgba(255,255,255,0.65); }
+  .project-card-price { position: absolute; top: 20px; right: 20px; background: rgba(255,255,255,0.95); border-radius: 10px; padding: 8px 14px; font-weight: 700; font-size: 0.9rem; color: var(--navy); }
+  .project-bg-1 { background: linear-gradient(135deg,#e8a870,#c46030); }
+  .project-bg-2 { background: linear-gradient(135deg,#7ab87a,#3a7a3a); }
+  .project-bg-3 { background: linear-gradient(135deg,#c8956a,#6a3a1a); }
+  .project-house { font-size: 6rem; opacity: 0.3; }
+
+  /* ─── Testimonials ─── */
+  #testimonials {
+    padding: 100px 60px;
+    background: var(--cream);
+    position: relative;
+    overflow: hidden;
+  }
+  .testimonials-header { text-align: center; margin-bottom: 60px; }
+  .testi-bg-blob { position: absolute; left: -100px; top: 50%; transform: translateY(-50%); width: 400px; height: 400px; background: radial-gradient(circle, var(--peach-light) 0%, transparent 70%); border-radius: 50%; z-index: 0; }
+  .testi-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; position: relative; z-index: 1; }
+  .testi-card { background: var(--white); border-radius: 20px; padding: 32px; transition: transform 0.3s, box-shadow 0.3s; }
+  .testi-card:hover { transform: translateY(-8px); box-shadow: 0 24px 60px rgba(26,43,74,0.1); }
+  .testi-stars { color: #f5c518; font-size: 0.9rem; margin-bottom: 16px; letter-spacing: 2px; }
+  .testi-quote { font-size: 0.95rem; color: var(--gray); line-height: 1.75; margin-bottom: 24px; font-style: italic; }
+  .testi-author { display: flex; align-items: center; gap: 14px; }
+  .testi-avatar { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; background: var(--peach-light); flex-shrink: 0; }
+  .testi-name { font-weight: 600; font-size: 0.92rem; color: var(--navy); }
+  .testi-role { font-size: 0.78rem; color: var(--gray); }
+  .testi-card.featured { background: var(--navy); }
+  .testi-card.featured .testi-quote { color: rgba(255,255,255,0.75); }
+  .testi-card.featured .testi-name { color: var(--white); }
+  .testi-card.featured .testi-role { color: rgba(255,255,255,0.55); }
+  .testi-card.featured .testi-avatar { background: var(--terracotta); }
+
+  /* ─── News ─── */
+  #news {
+    padding: 100px 60px;
+    background: var(--white);
+  }
+  .news-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 50px; }
+  .news-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin-bottom: 24px; }
+  .news-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+  .news-card { background: var(--cream); border-radius: 20px; overflow: hidden; display: grid; grid-template-columns: 140px 1fr; transition: transform 0.3s, box-shadow 0.3s; cursor: pointer; }
+  .news-card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(26,43,74,0.1); }
+  .news-card-img { height: 130px; background: linear-gradient(135deg, var(--peach) 0%, var(--terracotta) 100%); display: flex; align-items: center; justify-content: center; font-size: 2.5rem; }
+  .news-card-body { padding: 20px; }
+  .news-card-date { font-size: 0.72rem; color: var(--gray); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
+  .news-card-title { font-family: 'Playfair Display', serif; font-size: 0.95rem; font-weight: 600; color: var(--navy); line-height: 1.45; margin-bottom: 8px; }
+  .news-card-title:hover { color: var(--terracotta); }
+  .news-card-cat { display: inline-block; background: var(--peach-light); color: var(--terracotta); padding: 3px 10px; border-radius: 50px; font-size: 0.7rem; font-weight: 700; }
+  .btn-explore { display: inline-block; border: 2px solid var(--navy); color: var(--navy); padding: 12px 30px; border-radius: 50px; font-weight: 600; font-size: 0.9rem; text-decoration: none; transition: all 0.25s; }
+  .btn-explore:hover { background: var(--navy); color: #fff; }
+  .news-center { text-align: center; margin-top: 36px; }
+
+  /* ─── Contact ─── */
+  #contact {
+    padding: 100px 60px;
+    background: var(--cream);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+  .contact-title { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 3.5vw, 2.8rem); font-weight: 700; color: var(--navy); line-height: 1.2; margin-bottom: 16px; }
+  .contact-sub { color: var(--gray); font-size: 0.97rem; line-height: 1.7; margin-bottom: 36px; }
+  .contact-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .contact-input { width: 100%; padding: 16px 18px; border: 2px solid #e5e5e5; border-radius: 12px; font-family: 'DM Sans', sans-serif; font-size: 0.95rem; background: var(--white); color: var(--text); outline: none; transition: border-color 0.3s, box-shadow 0.3s; }
+  .contact-input:focus { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(43,92,230,0.08); }
+  .contact-textarea { width: 100%; height: 120px; padding: 16px 18px; border: 2px solid #e5e5e5; border-radius: 12px; font-family: 'DM Sans', sans-serif; font-size: 0.95rem; background: var(--white); resize: none; outline: none; margin-bottom: 20px; display: block; transition: border-color 0.3s, box-shadow 0.3s; }
+  .contact-textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(43,92,230,0.08); }
+  .contact-right { position: relative; }
+  .contact-img { width: 100%; height: 520px; border-radius: 24px 24px 80px 24px; background: linear-gradient(160deg,#c8956a 0%,#7a3a14 60%,#3d1a08 100%); display: flex; align-items: center; justify-content: center; font-size: 8rem; box-shadow: 0 30px 70px rgba(26,43,74,0.18); position: relative; overflow: hidden; }
+  .door-icon { font-size: 8rem; animation: doorPulse 4s ease-in-out infinite; }
+  @keyframes doorPulse { 0%,100%{transform:scale(1);filter:brightness(1);} 50%{transform:scale(1.05);filter:brightness(1.2);} }
+  .contact-tag-bubble { position: absolute; top: 30px; left: -25px; background: var(--white); border-radius: 14px; padding: 14px 18px; box-shadow: 0 8px 25px rgba(0,0,0,0.12); display: flex; align-items: center; gap: 10px; }
+  .bubble-dot { width: 10px; height: 10px; background: #22c55e; border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,0.5);} 50%{box-shadow:0 0 0 8px rgba(34,197,94,0);} }
+  .bubble-text { font-size: 0.82rem; font-weight: 600; color: var(--navy); }
+
+  /* ─── Footer ─── */
+  footer {
+    background: var(--navy);
+    color: rgba(255,255,255,0.7);
+    padding: 70px 60px 30px;
+  }
+  .footer-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 50px; margin-bottom: 50px; }
+  .footer-brand { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; color: #fff; margin-bottom: 14px; }
+  .footer-brand span { color: var(--peach); }
+  .footer-tagline { font-size: 0.88rem; line-height: 1.7; margin-bottom: 24px; }
+  .footer-socials { display: flex; gap: 12px; }
+  .social-btn { width: 38px; height: 38px; border: 1px solid rgba(255,255,255,0.2); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,0.7); text-decoration: none; font-size: 0.9rem; transition: all 0.2s; cursor: pointer; }
+  .social-btn:hover { background: var(--terracotta); border-color: var(--terracotta); color: #fff; transform: translateY(-2px); }
+  .footer-col h5 { color: #fff; font-weight: 600; font-size: 0.95rem; margin-bottom: 20px; }
+  .footer-links { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .footer-links a { color: rgba(255,255,255,0.6); text-decoration: none; font-size: 0.88rem; transition: color 0.2s; }
+  .footer-links a:hover { color: var(--peach); }
+  .footer-contact-item { display: flex; gap: 10px; margin-bottom: 12px; font-size: 0.88rem; }
+  .footer-contact-item span:first-child { font-size: 1rem; }
+  .footer-bottom { border-top: 1px solid rgba(255,255,255,0.1); padding-top: 24px; display: flex; justify-content: space-between; font-size: 0.82rem; }
+
+  /* ─── Floating particles ─── */
+  .particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999; }
+  .particle { position: absolute; border-radius: 50%; opacity: 0; animation: particleFly linear infinite; }
+  @keyframes particleFly { 0%{opacity:0;transform:translateY(0) scale(0);} 10%{opacity:0.6;} 90%{opacity:0.2;} 100%{opacity:0;transform:translateY(-100vh) scale(1.5);} }
+
+  /* ─── Cursor ─── */
+  .cursor { position: fixed; width: 16px; height: 16px; background: var(--terracotta); border-radius: 50%; pointer-events: none; z-index: 10000; mix-blend-mode: multiply; transition: transform 0.15s, width 0.2s, height 0.2s; transform: translate(-50%, -50%); }
+  .cursor-ring { position: fixed; width: 44px; height: 44px; border: 2px solid rgba(217,123,79,0.4); border-radius: 50%; pointer-events: none; z-index: 9999; transition: transform 0.4s cubic-bezier(.22,1,.36,1), width 0.3s, height 0.3s; transform: translate(-50%, -50%); }
+
+  /* ─── Scroll progress ─── */
+  .scroll-progress { position: fixed; top: 0; left: 0; height: 3px; background: linear-gradient(to right, var(--terracotta), var(--blue)); z-index: 2000; transition: width 0.1s; }
+
+  @media (max-width: 900px) {
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    #hero { grid-template-columns: 1fr; padding: 120px 24px 60px; }
+    .hero-image-wrap { display: none; }
+    #stats { grid-template-columns: 1fr 1fr; padding: 30px 24px; }
+    #about, #why, #contact { grid-template-columns: 1fr; padding: 60px 24px; gap: 40px; }
+    #search, #projects, #testimonials, #news { padding: 60px 24px; }
+    .projects-grid, .testi-cards { grid-template-columns: 1fr; }
+    .news-grid, .news-grid-2 { grid-template-columns: 1fr; }
+    .why-cards { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr 1fr; gap: 30px; }
+    footer { padding: 50px 24px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-logo">Butter<span>Fly</span></div>
+  <ul class="nav-links">
+    <li><a href="#hero">Home</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#why">Service</a></li>
+    <li><a href="#contact">Contact</a></li>
+    <li><a href="#news">Blog</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta">Sign In</a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-blob"></div>
+  <div class="hero-content">
+    <div class="hero-tag">🏡 #1 Real Estate Platform</div>
+    <h1 class="hero-title">Discover a place you'll <em>love</em> to live</h1>
+    <p class="hero-desc">Find your dream home with ease. Explore curated listings, connect with expert agents, and make your move with confidence.</p>
+    <div class="hero-btns">
+      <a href="#contact" class="btn-primary">Book a Tour</a>
+      <a href="#projects" class="btn-outline">Free Browse</a>
+    </div>
+  </div>
+  <div class="hero-image-wrap">
+    <div class="hero-img-main-placeholder">
+      <svg class="house-svg" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M100 20L180 90V180H20V90L100 20Z" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.5)" stroke-width="3"/>
+        <rect x="75" y="110" width="50" height="70" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.4)" stroke-width="2"/>
+        <rect x="85" y="55" width="30" height="30" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.4)" stroke-width="2"/>
+        <circle cx="120" cy="145" r="4" fill="rgba(255,255,255,0.6)"/>
+      </svg>
+      <div class="hero-float-badge">
+        <div class="badge-val"><span class="counter" data-target="1960">0</span>+</div>
+        <div class="badge-lbl">Happy Customers</div>
+      </div>
+      <div class="hero-float-badge2">
+        <div class="badge-val">98%</div>
+        <div class="badge-lbl">Client Satisfaction</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section id="stats">
+  <div class="stat-item reveal delay-1">
+    <div class="stat-icon">🏠</div>
+    <div>
+      <div class="stat-num"><span class="counter" data-target="1960">0</span>+</div>
+      <div class="stat-lbl">Happy Customers</div>
+    </div>
+  </div>
+  <div class="stat-item reveal delay-2">
+    <div class="stat-icon">📅</div>
+    <div>
+      <div class="stat-num"><span class="counter" data-target="10">0</span>+ yrs</div>
+      <div class="stat-lbl">In Business</div>
+    </div>
+  </div>
+  <div class="stat-item reveal delay-3">
+    <div class="stat-icon">🔑</div>
+    <div>
+      <div class="stat-num"><span class="counter" data-target="2900">0</span>+</div>
+      <div class="stat-lbl">Homes Sold</div>
+    </div>
+  </div>
+  <div class="stat-item reveal delay-4">
+    <div class="stat-icon">👔</div>
+    <div>
+      <div class="stat-num"><span class="counter" data-target="560">0</span>+</div>
+      <div class="stat-lbl">Professionals</div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-img-stack reveal-left">
+    <div class="about-img-main">🏡</div>
+    <div class="about-img-secondary">🌿</div>
+    <div class="about-img-accent">
+      <div style="font-size:1.5rem;font-weight:700;color:#fff;">300+</div>
+      <div style="font-size:0.72rem;color:rgba(255,255,255,0.8);">Projects Done</div>
+    </div>
+  </div>
+  <div class="reveal-right">
+    <div class="about-section-tag">About Us</div>
+    <h2 class="section-title">Value we give<br>to <em style="font-style:italic;color:var(--terracotta);">you</em></h2>
+    <p class="about-desc">Indulge in an extraordinary lifestyle. Surrounded by the serenity of bird songs and water ripples, this haven is embraced by lush hills and greenery, offering a retreat from city life accentuated by the grace of monsoon rains. The expansive landscape invites you to engage your senses, providing a unique opportunity to immerse yourself in the tranquility of nature.</p>
+    <p class="about-desc">It's not just a residence; it's an invitation to live harmoniously with the beauty that surrounds you, where each moment becomes a celebration of the extraordinary in everyday life.</p>
+    <a href="#why" class="btn-primary">Explore More</a>
+  </div>
+  <div class="butterfly-deco">🦋</div>
+</section>
+
+<!-- SEARCH -->
+<section id="search">
+  <div class="reveal">
+    <h2 class="search-title">Looking for something specific?</h2>
+    <p class="search-subtitle">We are here to help you</p>
+  </div>
+  <div class="search-form reveal delay-2">
+    <div class="search-row">
+      <input class="search-input" type="text" placeholder="Name">
+      <input class="search-input" type="text" placeholder="Contact Number">
+    </div>
+    <textarea class="search-textarea" placeholder="Tell anything in your mind..."></textarea>
+    <button class="btn-search">Send</button>
+  </div>
+</section>
+
+<!-- WHY US -->
+<section id="why">
+  <div class="why-left reveal-left">
+    <span class="tag-small">Why choose us</span>
+    <h2 class="section-title">We have all<br>the mandatory<br>aspects</h2>
+    <p class="why-desc">Because Our Priority Is Us — we deliver unmatched service, transparency, and expertise in every real estate transaction.</p>
+    <div class="why-nav">
+      <button class="why-nav-btn active">←</button>
+      <button class="why-nav-btn">→</button>
+    </div>
+  </div>
+  <div class="why-cards">
+    <div class="why-card reveal delay-1">
+      <div class="why-card-icon">💬</div>
+      <h4>Transparent Communication</h4>
+      <p>We prioritize clear and open communication and transparency. Our team keeps clients informed throughout the entire process, ensuring honest and straightforward communication regarding status and transactions.</p>
+    </div>
+    <div class="why-card reveal delay-2">
+      <div class="why-card-icon">🎓</div>
+      <h4>Trained Agents</h4>
+      <p>Our agents undergo rigorous training and certification. With 400+ years of combined experience and industry expertise, our professionals are tailored to your needs to navigate the complexities of the real estate market with confidence.</p>
+    </div>
+    <div class="why-card reveal delay-3">
+      <div class="why-card-icon">📊</div>
+      <h4>Market Analytics</h4>
+      <p>Access real-time market data and insights that help you make informed decisions about buying, selling, or investing in properties across all markets.</p>
+    </div>
+    <div class="why-card reveal delay-4">
+      <div class="why-card-icon">🔒</div>
+      <h4>Secure Transactions</h4>
+      <p>Every transaction is protected with industry-leading security protocols, ensuring your personal data and financial information remain completely safe.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="projects-header reveal">
+    <h2 class="projects-title">Take look at our<br>successful projects</h2>
+    <p class="projects-sub">Handpicked properties that define extraordinary living</p>
+  </div>
+  <div class="projects-grid">
+    <div class="project-card reveal-scale delay-1">
+      <div class="project-card-bg project-bg-1">
+        <div class="project-house">🏠</div>
+      </div>
+      <div class="project-card-overlay">
+        <span class="project-card-tag">VILLA</span>
+        <div class="project-card-title">Sunset Ridge Estate</div>
+        <div class="project-card-loc">📍 Beverly Hills, CA</div>
+      </div>
+      <div class="project-card-price">$2.4M</div>
+    </div>
+    <div class="project-card reveal-scale delay-2">
+      <div class="project-card-bg project-bg-2">
+        <div class="project-house">🏡</div>
+      </div>
+      <div class="project-card-overlay">
+        <span class="project-card-tag">COTTAGE</span>
+        <div class="project-card-title">Green Valley Retreat</div>
+        <div class="project-card-loc">📍 Vermont, VT</div>
+      </div>
+      <div class="project-card-price">$895K</div>
+    </div>
+    <div class="project-card reveal-scale delay-3">
+      <div class="project-card-bg project-bg-3">
+        <div class="project-house">🏘</div>
+      </div>
+      <div class="project-card-overlay">
+        <span class="project-card-tag">LUXURY</span>
+        <div class="project-card-title">The Grand Terrace</div>
+        <div class="project-card-loc">📍 Miami Beach, FL</div>
+      </div>
+      <div class="project-card-price">$1.8M</div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="testi-bg-blob"></div>
+  <div class="testimonials-header reveal">
+    <div class="about-section-tag">Our Story</div>
+    <h2 class="section-title">Testimonial</h2>
+    <p style="color:var(--gray);max-width:480px;margin:0 auto;font-size:0.97rem;line-height:1.7;">What makes a building extraordinary is the quality of its residents — and this is why our customers always say more than expected.</p>
+  </div>
+  <div class="testi-cards">
+    <div class="testi-card reveal-scale delay-1">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-quote">"Working with ButterFly was an absolute dream. They found us the perfect home in just three weeks. Their transparency and dedication set them apart from every agency I've worked with."</p>
+      <div class="testi-author">
+        <div class="testi-avatar">👩</div>
+        <div>
+          <div class="testi-name">Parveen</div>
+          <div class="testi-role">Director of Enterprise</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card featured reveal-scale delay-2">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-quote">"Good Scraps helped me find a perfect apartment during the craziest market conditions I've ever seen. The agent was incredibly knowledgeable and patient through the entire process."</p>
+      <div class="testi-author">
+        <div class="testi-avatar">👨</div>
+        <div>
+          <div class="testi-name">Good Scraps</div>
+          <div class="testi-role">Perfect Apartment</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card reveal-scale delay-3">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-quote">"As a designer myself, I appreciate beautiful things — and ButterFly truly delivers beautiful experiences. From first call to closing, every detail was handled with care."</p>
+      <div class="testi-author">
+        <div class="testi-avatar">👩‍🎨</div>
+        <div>
+          <div class="testi-name">Abbey</div>
+          <div class="testi-role">Art Director</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NEWS -->
+<section id="news">
+  <div class="news-header">
+    <div>
+      <div class="about-section-tag reveal">Our Blog</div>
+      <h2 class="section-title reveal">Latest News &amp; Career</h2>
+    </div>
+    <a href="#" class="btn-explore reveal">Explore All</a>
+  </div>
+  <div class="news-grid">
+    <div class="news-card reveal delay-1">
+      <div class="news-card-img">🏗️</div>
+      <div class="news-card-body">
+        <div class="news-card-date">March 5, 2026</div>
+        <div class="news-card-title">The Pivotal Role of Investors in Real Estate</div>
+        <span class="news-card-cat">Investment</span>
+      </div>
+    </div>
+    <div class="news-card reveal delay-2">
+      <div class="news-card-img">💼</div>
+      <div class="news-card-body">
+        <div class="news-card-date">Feb 28, 2026</div>
+        <div class="news-card-title">The Pivotal Role of Investors in Real Estate</div>
+        <span class="news-card-cat">Career</span>
+      </div>
+    </div>
+  </div>
+  <div class="news-grid-2" style="margin-top:0;">
+    <div class="news-card reveal delay-3">
+      <div class="news-card-img">🌆</div>
+      <div class="news-card-body">
+        <div class="news-card-date">Feb 20, 2026</div>
+        <div class="news-card-title">The Pivotal Role of Investors in Real Estate</div>
+        <span class="news-card-cat">Market</span>
+      </div>
+    </div>
+    <div class="news-card reveal delay-4">
+      <div class="news-card-img">📈</div>
+      <div class="news-card-body">
+        <div class="news-card-date">Feb 15, 2026</div>
+        <div class="news-card-title">The Pivotal Role of Investors in Real Estate</div>
+        <span class="news-card-cat">Finance</span>
+      </div>
+    </div>
+  </div>
+  <div class="news-center reveal">
+    <a href="#" class="btn-explore" style="margin-top:20px;display:inline-block;">Explore</a>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="reveal-left">
+    <div class="about-section-tag">Get In Touch</div>
+    <h2 class="contact-title">Connect With<br>Our Sales <em style="font-style:italic;color:var(--terracotta);">Team.</em></h2>
+    <p class="contact-sub">Our friendly team is available for small and last-minute needs. Fill in the form and we'll get back to you within 24 hours.</p>
+    <div class="contact-form-grid">
+      <input class="contact-input" type="text" placeholder="First name">
+      <input class="contact-input" type="text" placeholder="Last name">
+    </div>
+    <input class="contact-input" type="email" placeholder="Email" style="width:100%;margin-bottom:16px;">
+    <input class="contact-input" type="tel" placeholder="Phone number" style="width:100%;margin-bottom:16px;">
+    <textarea class="contact-textarea" placeholder="Tell anything in your mind..."></textarea>
+    <button class="btn-primary" style="border:none;cursor:pointer;font-family:'DM Sans',sans-serif;position:relative;overflow:hidden;">Send Message</button>
+  </div>
+  <div class="contact-right reveal-right">
+    <div class="contact-img">
+      <div class="door-icon">🚪</div>
+      <div class="contact-tag-bubble">
+        <div class="bubble-dot"></div>
+        <div class="bubble-text">Available Now · 24/7 Support</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-brand">Butter<span>Fly</span></div>
+      <p class="footer-tagline">At ButterFly, We Take Measures to Give to You the Best Experience You Can From Our World Class Properties. We Can Help You Find the Best Place to Call Home.</p>
+      <div class="footer-socials">
+        <div class="social-btn">f</div>
+        <div class="social-btn">📸</div>
+        <div class="social-btn">🐦</div>
+        <div class="social-btn">in</div>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h5>Navigation</h5>
+      <ul class="footer-links">
+        <li><a href="#hero">Home</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#why">Services</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#news">Blog</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Services</h5>
+      <ul class="footer-links">
+        <li><a href="#">Buy a Home</a></li>
+        <li><a href="#">Sell a Home</a></li>
+        <li><a href="#">Rent a Home</a></li>
+        <li><a href="#">Property Management</a></li>
+        <li><a href="#">Investment Consulting</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Contact</h5>
+      <div class="footer-contact-item"><span>📞</span><span>+1 (555) 000-5660</span></div>
+      <div class="footer-contact-item"><span>✉️</span><span>hello@butterfly.com</span></div>
+      <div class="footer-contact-item"><span>📍</span><span>123 Dream Avenue,<br>Beverly Hills, CA</span></div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© ButterFly. All Rights Reserved 2026 • Designed by Mihay Studio, Powered by Design</span>
+    <span>Privacy Policy • Terms of Service</span>
+  </div>
+</footer>
+
+<script>
+// Custom Cursor
+const cursor = document.getElementById('cursor');
+const cursorRing = document.getElementById('cursorRing');
+let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+document.addEventListener('mousemove', (e) => {
+  mouseX = e.clientX; mouseY = e.clientY;
+  cursor.style.left = mouseX + 'px'; cursor.style.top = mouseY + 'px';
+});
+(function animateRing() {
+  ringX += (mouseX - ringX) * 0.12; ringY += (mouseY - ringY) * 0.12;
+  cursorRing.style.left = ringX + 'px'; cursorRing.style.top = ringY + 'px';
+  requestAnimationFrame(animateRing);
+})();
+document.querySelectorAll('a, button, .why-card, .news-card, .project-card, .testi-card').forEach(el => {
+  el.addEventListener('mouseenter', () => { cursor.style.width='28px'; cursor.style.height='28px'; cursorRing.style.width='60px'; cursorRing.style.height='60px'; });
+  el.addEventListener('mouseleave', () => { cursor.style.width='16px'; cursor.style.height='16px'; cursorRing.style.width='44px'; cursorRing.style.height='44px'; });
+});
+
+// Scroll Progress
+const scrollProg = document.getElementById('scrollProgress');
+window.addEventListener('scroll', () => {
+  scrollProg.style.width = (window.scrollY / (document.body.scrollHeight - window.innerHeight) * 100) + '%';
+});
+
+// Navbar shadow
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => navbar.classList.toggle('scrolled', window.scrollY > 50));
+
+// Scroll Reveal
+const revealEls = document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+}, { threshold: 0.12 });
+revealEls.forEach(el => observer.observe(el));
+
+// Counter Animation
+function animateCounter(el) {
+  const target = parseInt(el.dataset.target);
+  const start = performance.now();
+  (function update(now) {
+    const p = Math.min((now - start) / 1800, 1);
+    el.textContent = Math.floor((1 - Math.pow(1 - p, 3)) * target).toLocaleString();
+    if (p < 1) requestAnimationFrame(update); else el.textContent = target.toLocaleString();
+  })(performance.now());
+}
+const counterObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.querySelectorAll('.counter').forEach(animateCounter); counterObs.unobserve(e.target); } });
+}, { threshold: 0.3 });
+document.querySelectorAll('#stats, #hero').forEach(el => counterObs.observe(el));
+
+// Floating Particles
+const pc = document.createElement('div'); pc.className = 'particles'; document.body.appendChild(pc);
+const colors = ['#f5c4a1','#d97b4f','#2b5ce6','#e8eeff','#fdf6ef'];
+for (let i = 0; i < 18; i++) {
+  const p = document.createElement('div'); p.className = 'particle';
+  const size = Math.random() * 8 + 4;
+  p.style.cssText = `width:${size}px;height:${size}px;background:${colors[Math.floor(Math.random()*colors.length)]};left:${Math.random()*100}%;bottom:${Math.random()*20}%;animation-duration:${Math.random()*8+6}s;animation-delay:${Math.random()*6}s;`;
+  pc.appendChild(p);
+}
+
+// Parallax blob
+window.addEventListener('scroll', () => {
+  const blob = document.querySelector('.hero-blob');
+  if (blob) blob.style.transform = `translateY(${window.scrollY * 0.15}px)`;
+});
+
+// Why nav buttons
+document.querySelectorAll('.why-nav-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.why-nav-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+
+// 3D tilt on project cards
+document.querySelectorAll('.project-card').forEach(card => {
+  card.addEventListener('mousemove', (e) => {
+    const r = card.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    card.style.transform = `perspective(800px) rotateY(${x*12}deg) rotateX(${-y*12}deg) scale(1.03)`;
+  });
+  card.addEventListener('mouseleave', () => card.style.transform = '');
+});
+
+// Ripple on buttons
+const styleEl = document.createElement('style');
+styleEl.textContent = `@keyframes rippleAnim { to { transform: scale(20); opacity: 0; } }`;
+document.head.appendChild(styleEl);
+document.querySelectorAll('.btn-search, button.btn-primary, .nav-cta').forEach(btn => {
+  btn.style.position = 'relative'; btn.style.overflow = 'hidden';
+  btn.addEventListener('click', function(e) {
+    const r = this.getBoundingClientRect();
+    const rpl = document.createElement('span');
+    rpl.style.cssText = `position:absolute;border-radius:50%;background:rgba(255,255,255,0.4);width:20px;height:20px;left:${e.clientX-r.left-10}px;top:${e.clientY-r.top-10}px;transform:scale(0);animation:rippleAnim 0.6s linear;pointer-events:none;`;
+    this.appendChild(rpl); setTimeout(() => rpl.remove(), 600);
+  });
+});
+
+// Send button feedback
+document.querySelectorAll('.btn-search, button.btn-primary').forEach(btn => {
+  btn.addEventListener('click', function() {
+    const o = this.textContent;
+    this.textContent = '✓ Sent!'; this.style.background = '#22c55e';
+    setTimeout(() => { this.textContent = o; this.style.background = ''; }, 2000);
+  });
+});
+</script>
+</body>
+</html>

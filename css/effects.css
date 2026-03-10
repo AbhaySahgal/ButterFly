@@ -1,0 +1,55 @@
+/* =============================================
+   BUTTERFLY REAL ESTATE — Visual Effects
+   (Custom Cursor, Scroll Progress, Particles)
+   ============================================= */
+
+/* ─── Custom Cursor ─── */
+.cursor {
+  position: fixed;
+  width: 16px; height: 16px;
+  background: var(--terracotta);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 10000;
+  mix-blend-mode: multiply;
+  transition: transform 0.15s, width 0.2s, height 0.2s;
+  transform: translate(-50%, -50%);
+}
+
+.cursor-ring {
+  position: fixed;
+  width: 44px; height: 44px;
+  border: 2px solid rgba(217,123,79,0.4);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transition: transform 0.4s cubic-bezier(.22,1,.36,1), width 0.3s, height 0.3s;
+  transform: translate(-50%, -50%);
+}
+
+/* ─── Scroll Progress Bar ─── */
+.scroll-progress {
+  position: fixed;
+  top: 0; left: 0;
+  height: 3px;
+  background: linear-gradient(to right, var(--terracotta), var(--blue));
+  z-index: 2000;
+  transition: width 0.1s;
+  width: 0%;
+}
+
+/* ─── Floating Particles ─── */
+.particles {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+.particle {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0;
+  animation: particleFly linear infinite;
+}
